@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { COURSE_SUMMARY } from '../data/bootcampData';
 import aiChipBg from '../assets/images/ai_chip_original_bg_1785136173674.jpg';
 import { ScrollReveal } from './ScrollReveal';
 import { CONSULTATION_URL, handlePhoneClick } from '../utils/navigation';
+import { fetchScheduleD8 } from '../utils/sheetSchedule';
 import {
   Sparkles,
   MapPin,
@@ -24,6 +25,36 @@ interface HeroSectionProps {
 }
 
 export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenApplication, onOpenCalculator }) => {
+  const [liveSchedule, setLiveSchedule] = useState<string | null>(null);
+  const [isLoadingSchedule, setIsLoadingSchedule] = useState<boolean>(true);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    fetchScheduleD8(controller.signal)
+      .then((value) => {
+        if (value) {
+          setLiveSchedule(value);
+        }
+      })
+      .catch((err) => {
+        if (err?.name !== 'AbortError') {
+          console.error('Failed to load schedule from Google Sheet:', err);
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setIsLoadingSchedule(false);
+        }
+      });
+
+    return () => controller.abort();
+  }, []);
+
+  const displaySchedule = isLoadingSchedule
+    ? '일정 불러오는 중...'
+    : liveSchedule || COURSE_SUMMARY.duration;
+
   return (
     <section id="hero" className="relative pt-28 pb-16 md:pt-36 md:pb-24 overflow-hidden w-full max-w-full">
       {/* AI Chip Tech Background Image & Edge Blending */}
@@ -108,8 +139,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenApplication, onO
                     <Calendar className="w-5 h-5" />
                   </div>
                   <div>
-                    <span className="text-xs font-medium text-gray-400 block">개강일정</span>
-                    <span className="text-sm font-bold text-white">{COURSE_SUMMARY.duration}</span>
+                    <span className="text-xs font-medium text-gray-400 block">교육일정</span>
+                    <span className="text-sm font-bold text-white">{displaySchedule}</span>
                   </div>
                 </div>
 
