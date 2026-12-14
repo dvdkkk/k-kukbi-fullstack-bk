@@ -146,7 +146,7 @@ export const PrivacyModal: React.FC<PrivacyModalProps> = ({ isOpen, onClose }) =
             <div className="bg-[#12141a] p-3 rounded-lg border border-white/10">
               <p>∙ <strong>이 름:</strong> 홍세민</p>
               <p>∙ <strong>소 속:</strong> 한국직업능력교육원</p>
-              <p>∙ <strong>연락처:</strong> 010-9920-6123</p>
+              <p>∙ <strong>연락처:</strong> 070-4903-5732</p>
               <p>∙ <strong>E-mail:</strong> ktechedu@naver.com</p>
             </div>
           </div>
